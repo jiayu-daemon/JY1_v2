@@ -58,7 +58,7 @@ READY/IDLE/BUSY --DEV_GONE(U盘拔)------------> READY
 - 上电 300ms 后 usbd_cdc_virtual_attach() 伪造 SET_CONFIGURATION → READY；
 - 再发 DEV_READY：fs_type=1, total=60416448, free=38123456, msc_vidpid=0x1A860086, label="JY1"；
 - 虚拟文件 SEND.TXT 409600B（全 0x5A，crc32 实算），按键后分 80 批 ×5120B、每批 8ms，只发 DATA_CHUNK 计数 + XFER_DONE，**不走 U 盘批量读**；
-- 真板分支（fat32_open / msc_read_sectors / busy_pump_fat32）保留但本版不编译验证，等板子到了置 0 再调。
+- 真板分支仍未接入：FatFs R0.16 源码已加入 `User/fatfs/`，但 USB Host MSC 与 `diskio` 适配尚待后端 API。
 
 ## 6. 目录
 ```
@@ -67,7 +67,8 @@ JY1_MounRiver/
 ├── Core/        ch563_usbfs / ch563_usbhs(EHCI 占位) / ch563_it / usbh_msc(真板用)
 ├── Link/        jy1_proto.h(帧)  jy1_link.h/.c(按键+状态机+虚拟板)
 ├── User/        main.c  usbd_cdc.c  board.c/h  ch563_pins.h  jy1_bsp_version.h
-│                jy1_dbg.c/h(printf 重定向+寄存器 dump)  at24c02.c/h  diskio_msc.c  fatfs/ffconf.h  jy1_stubs.h
+│                jy1_dbg.c/h(printf 重定向+寄存器 dump)  at24c02.c/h  jy1_stubs.h
+│   └── fatfs/    ff.c/ff.h/ffconf.h/diskio.h (FatFs R0.16；MSC diskio 适配待后端 API)
 ├── jy1.ld       .usb_area(NOLOAD): ring 16K + 扇区缓存 + qTD/QH
 └── 板子按键与三条帧联调.md
 ```
@@ -77,7 +78,7 @@ JY1_MounRiver/
 2. jy1_uart_gpio_init 的 AF 编号、JY1_UART_CLK；
 3. usbd_cdc.c 里 TODO(VIRT) 的 DEV_CONTROL 0x140 / FIFO_MAP 0x1A8 / FIFO_CONFIG 0x1AC / DMA_SET1 0x1C4 / SET2 0x1C8 位域；
 4. SysTick 向量名（SysTick_IRQHandler vs SysTick_Handler）对 startup 文件；
-5. 置 JY1_VIRTUAL_BOARD=0 后接 fat32_open + msc_read_sectors 多扇区连读（8 扇区/事务）。
+5. USB Host MSC 后端/API 就绪后，实现 FatFs `diskio` 到 MSC 扇区读写的适配，再置 `JY1_VIRTUAL_BOARD=0` 并用 `f_mount`/`f_open`/`f_read` 读取 `0:/SEND.TXT`。
 
 ## 8. 自检记录
 - gcc -std=c11 -Wall -Wextra 主机语法检查：Core/*.c、User/*.c、Link/jy1_link.c 0 error；

@@ -17,6 +17,7 @@ JY1_MounRiver/
 │   ├── jy1_link.h            状态机 API + 按键/心跳参数
 │   └── jy1_link.c            按键消抖 + 状态机 + 组帧/拆帧 + 虚拟文件推进
 └── User/
+    ├── fatfs/                FatFs R0.16 (ff.c/ff.h/ffconf.h/diskio.h)
     ├── board.h / board.c     时钟96M · SysTick · UART0 PB9/PB8 printf · LED PC2/3/4 · ★KEY PC5 · 软件I²C PD0/PD1 · IWDG
     ├── ch563_pins.h          引脚表（唯一一份，board.c / jy1_dbg.c 都引它）
     ├── jy1_dbg.h/.c          分级日志 JY1_E/W/I/D + jy1_dump_usb/ehi + hexdump
@@ -73,11 +74,11 @@ IDLE/READY--拔U盘→发DEV_GONE--> READY
 `JY1_VIRTUAL_BOARD=1` 时 BUSY 不自走假数据——**照样等 PC 的 ACK**，每收到一帧 ACK 就“读”出 5120B 假内容（全 0x5A）发 51B/帧的 DATA_CHUNK，80 批走完发 XFER_DONE。
 所以上位机的 进度条 / ACK 流控 / CRC 校验 全是真跑的，只是数据源不是 FatFs。
 
-真板回来：把 `jy1_link.c` 里 `busy_pump_virtual()` 换成 `fat32_open("0:/SEND.TXT") + msc_read_sectors()`，并把 `jy1_link_on_disk(true)` 挂到真正的 `usbh_msc` mount 成功回调，其它一行不动。
+FatFs R0.16 的核心源码已放入 `User/fatfs/`。真板接入时，需要先把 FatFs 的 `diskio` API 接到 USB Host MSC 扇区读写后端，再用 `f_mount()`/`f_open("0:/SEND.TXT")`/`f_read()` 替换虚拟文件数据源，并在卷挂载成功后调用 `jy1_link_on_disk(true)`。
 
 ## MounRiver 建工程
 
-1. 新建 CH563 工程（RISC-V/ARM 模板按你 SDK 来），加 `Core/`、`Link/`、`User/` 进 Include Path（**别加旧 User/fat32.c、usbh_msc.c，本轮不编**）。
+1. 新建 CH563 工程（RISC-V/ARM 模板按你 SDK 来），加 `Core/`、`Link/`、`User/`、`User/fatfs/` 进 Include Path（**别加旧 User/fat32.c、usbh_msc.c，本轮不编**）。
 2. 链接脚本指 `jy1.ld`，堆 0x400 栈 0x800。
 3. 编译烧录，串口助手 115200 开：
 ```
@@ -89,6 +90,23 @@ IDLE/READY--拔U盘→发DEV_GONE--> READY
 [   313][I][LINK] DEV_READY → PC        → IDLE
 ```
 4. 按 PC5（或串口敲 `KEY` 回车）→ 看 BUSY 进度 → XFER_DONE → 回 IDLE。
+
+### FatFs
+
+`User/fatfs/` contains the official FatFs R0.16 core and its project configuration,
+downloaded from `https://elm-chan.org/fsw/ff/arc/ff16.zip`; the original license is
+preserved in `LICENSE.txt`. LFN is disabled, so the optional `ffunicode.c` is not
+needed for the current 8.3 filename `SEND.TXT`.
+Include `User/fatfs/` in the header search path. Once the USB MSC `diskio`
+adapter is available, add both `User/fatfs/ff.c` and the adapter source to the
+MounRiver build. Until then, keep them out of the active target: FatFs calls
+`disk_*` functions that are not implemented yet. The configuration targets
+512-byte FAT/FAT32 media, 8.3 filenames, volume labels, and a single-threaded,
+small-memory firmware.
+
+FatFs is not yet connected to USB storage: the USB Host MSC backend and its
+sector I/O API are still pending. Do not expect `f_mount()` to succeed until
+the MSC `diskio` adapter is connected to that backend.
 
 ## 上板必核（TODO）
 

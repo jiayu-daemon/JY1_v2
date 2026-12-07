@@ -31,7 +31,8 @@ JY1_交付包_v2.0.0.zip
 │   ├── Link/jy1_link.c/.h              ← ★按键 + 状态机 + 虚拟板
 │   ├── Link/jy1_size_check.c           ← 编译期结构体大小断言
 │   └── User/  main.c  usbd_cdc.c/.h  board.c/.h  ch563_pins.h
-│              jy1_dbg.c/.h(printf 重定向+寄存器dump)  jy1_bsp_version.h  jy1_stubs.h
+│       ├── jy1_dbg.c/.h(printf 重定向+寄存器dump)  jy1_bsp_version.h  jy1_stubs.h
+│       └── fatfs/ ff.c/.h ffconf.h diskio.h  ← FatFs R0.16；MSC diskio 适配待后端 API
 └── DI-Sotwave-fshs/                    ← Windows 上位机
     ├── config.json                     ← VID/PID/端点/超时/版本，改这里不用改代码
     ├── jy1_proto.py  di_fshs.py        ← Python 版协议 + 虚拟板对拍工具
@@ -114,7 +115,7 @@ CH563 设备口 DMA **不是描述符链**，是「`0x1C0` 选 FIFO → `0x1C8` 
 | `jy1_hexdump(tag,p,len)` | 看 CBW/CSW/原始描述符字节 |
 
 ### 3.5 真板切换（板子到了）
-`JY1_VIRTUAL_BOARD = 0` → 接 `fat32_open("0:/SEND.TXT")` + `msc_read_sectors()` 一次 8 扇区（4KB，卡在 EHCI qTD 4K 页上限内）→ `busy_pump_fat32()` 切 51B/帧发 DATA_CHUNK。只读盘，不写 U 盘。
+FatFs R0.16 已加入 `JY1_MounRiver/User/fatfs/`。真板数据路径待 USB Host MSC 后端/API 到位后，通过 `diskio` 适配调用 `f_mount()`/`f_open("0:/SEND.TXT")`/`f_read()`；目前虚拟板仍不访问 U 盘。
 
 ---
 
@@ -212,7 +213,7 @@ python di_fshs.py --sim --auto     # 自动跑完 Ready→Idle→Busy→成功�
 ---
 
 ## 9. 待办（板子焊好后）
-- [ ] 置 `JY1_VIRTUAL_BOARD = 0`，接 `fat32_open` + 多扇区连读
+- [ ] 接入 USB Host MSC 后端/API 与 FatFs `diskio` 适配，再用 FatFs 读取 `SEND.TXT`
 - [ ] 填 §3.2 五处 TODO，MounRiver 交叉编译过一遍
 - [ ] USBHS 改 DMA 双缓冲（CH563 三寄存器模型已就绪）
 - [ ] 片上 28KB DataFlash 补 `jy1_dflash_read/write`，存 bootcount 回滚计数
