@@ -18,6 +18,7 @@ JY1_MounRiver/
 │   └── jy1_link.c            按键消抖 + 状态机 + 组帧/拆帧 + 虚拟文件推进
 └── User/
     ├── fatfs/                FatFs R0.16 (ff.c/ff.h/ffconf.h/diskio.h)
+    ├── ntfs/                 嵌入式只读 NTFS 源码（AGPLv3，平台 disk API 待接）
     ├── board.h / board.c     时钟96M · SysTick · UART0 PB9/PB8 printf · LED PC2/3/4 · ★KEY PC5 · 软件I²C PD0/PD1 · IWDG
     ├── ch563_pins.h          引脚表（唯一一份，board.c / jy1_dbg.c 都引它）
     ├── jy1_dbg.h/.c          分级日志 JY1_E/W/I/D + jy1_dump_usb/ehi + hexdump
@@ -107,6 +108,14 @@ small-memory firmware.
 FatFs is not yet connected to USB storage: the USB Host MSC backend and its
 sector I/O API are still pending. Do not expect `f_mount()` to succeed until
 the MSC `diskio` adapter is connected to that backend.
+
+### NTFS
+
+The read-only C implementation and required upstream helpers are under
+`User/ntfs/`; see its README for the pinned upstream revision and build paths.
+It is AGPLv3, requires C99/64-bit arithmetic, and upstream estimates roughly
+10 KB RAM. The board's disk API/USB MSC hooks are not implemented, so this
+source is not yet linked into the active firmware or mounted from `main.c`.
 
 ## 上板必核（TODO）
 
