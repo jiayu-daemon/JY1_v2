@@ -19,6 +19,7 @@ JY1_MounRiver/
 └── User/
     ├── fatfs/                FatFs R0.16 (ff.c/ff.h/ffconf.h/diskio.h)
     ├── ntfs/                 嵌入式只读 NTFS 源码（AGPLv3，平台 disk API 待接）
+    ├── lwext4/               ext2/3/4 源码（GPLv2/BSD-3-Clause，MSC blockdev 待接）
     ├── board.h / board.c     时钟96M · SysTick · UART0 PB9/PB8 printf · LED PC2/3/4 · ★KEY PC5 · 软件I²C PD0/PD1 · IWDG
     ├── ch563_pins.h          引脚表（唯一一份，board.c / jy1_dbg.c 都引它）
     ├── jy1_dbg.h/.c          分级日志 JY1_E/W/I/D + jy1_dump_usb/ehi + hexdump
@@ -118,6 +119,18 @@ It is AGPLv3, requires C99/64-bit arithmetic, and upstream estimates roughly
 source is not yet linked into the active firmware or mounted from `main.c`.
 Add the three include paths and NTFS source files listed in `User/ntfs/README.md`
 only after those platform hooks are implemented.
+
+### ext2/3/4 (lwext4)
+
+`User/lwext4/` contains the upstream lwext4 sources; see its README for the
+pinned commit, configuration, RAM estimates, and licensing details. Some
+upstream source files are GPLv2, which upstream says makes the complete
+library GPLv2; obtain a licensing decision before linking it into this
+proprietary firmware. Its minimum upstream RAM estimate is about 13 KB, so
+verify the target SRAM map before considering integration.
+
+The USB Host MSC backend and `ext4_blockdev` adapter are not implemented.
+Do not add lwext4 to the active target or expect it to mount a drive yet.
 
 ## 上板必核（TODO）
 

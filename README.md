@@ -33,7 +33,8 @@ JY1_交付包_v2.0.0.zip
 │   └── User/  main.c  usbd_cdc.c/.h  board.c/.h  ch563_pins.h
 │       ├── jy1_dbg.c/.h(printf 重定向+寄存器dump)  jy1_bsp_version.h  jy1_stubs.h
 │       ├── fatfs/ ff.c/.h ffconf.h diskio.h  ← FatFs R0.16；MSC diskio 适配待后端 API
-│       └── ntfs/   嵌入式只读 NTFS 源码与依赖；AGPLv3；平台 disk API 待接
+│       ├── ntfs/   嵌入式只读 NTFS 源码与依赖；AGPLv3；平台 disk API 待接
+│       └── lwext4/ ext2/3/4 源码；GPLv2/BSD-3-Clause；MSC blockdev 适配待接
 └── DI-Sotwave-fshs/                    ← Windows 上位机
     ├── config.json                     ← VID/PID/端点/超时/版本，改这里不用改代码
     ├── jy1_proto.py  di_fshs.py        ← Python 版协议 + 虚拟板对拍工具
@@ -116,7 +117,7 @@ CH563 设备口 DMA **不是描述符链**，是「`0x1C0` 选 FIFO → `0x1C8` 
 | `jy1_hexdump(tag,p,len)` | 看 CBW/CSW/原始描述符字节 |
 
 ### 3.5 真板切换（板子到了）
-FatFs R0.16 与只读 NTFS 源码已加入 `JY1_MounRiver/User/`。两者都尚未接入 USB Host MSC：FatFs 等待 `diskio` 适配，NTFS 还需平台 disk API 适配。NTFS 源码为 AGPLv3 且上游估算约需 10 KB RAM；真板启用前需核对许可义务与 SRAM 余量。
+FatFs R0.16、只读 NTFS 与 lwext4 源码已加入 `JY1_MounRiver/User/`，但均未接入 USB Host MSC。FatFs 等待 `diskio` 适配，NTFS 还需平台 disk API，lwext4 需要 `ext4_blockdev` 适配。启用前需核对许可证与 SRAM：NTFS 为 AGPLv3（上游估算约 10 KB RAM）；lwext4 包含 GPLv2 源文件（上游称整体按 GPLv2）且估算最低约 13 KB RAM。
 
 ---
 
@@ -202,6 +203,7 @@ python di_fshs.py --sim --auto     # 自动跑完 Ready→Idle→Busy→成功�
  *        VID 0x1A86 归沁恒所有，仅在本方案框架内出货沿用；量产 PID 按本单位登记。
  * FatFs : Copyright (c) ChaN, FatFs License（BSD 风格，可商用，保留 ff.h 声明）
  * NTFS  : EmbeddedFileSystems, AGPLv3 (User/ntfs/LICENSE.md)
+ * lwext4: gkostka/lwext4, GPLv2 (部分文件 BSD-3-Clause; User/lwext4/LICENSE)
  * SPDX-License-Identifier: Proprietary
  */
 ```
@@ -215,7 +217,7 @@ python di_fshs.py --sim --auto     # 自动跑完 Ready→Idle→Busy→成功�
 ---
 
 ## 9. 待办（板子焊好后）
-- [ ] 接入 USB Host MSC 后端/API 与文件系统扇区适配；NTFS 启用前核验 AGPLv3 与 SRAM
+- [ ] 接入 USB Host MSC 后端/API 与文件系统扇区适配；启用 NTFS/lwext4 前核验许可证与 SRAM
 - [ ] 填 §3.2 五处 TODO，MounRiver 交叉编译过一遍
 - [ ] USBHS 改 DMA 双缓冲（CH563 三寄存器模型已就绪）
 - [ ] 片上 28KB DataFlash 补 `jy1_dflash_read/write`，存 bootcount 回滚计数
