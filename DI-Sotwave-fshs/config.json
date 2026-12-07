@@ -1,0 +1,47 @@
+{
+  "app_name": "DI-Sotwave-fshs",
+  "bsp_version": "2.0.0",
+  "proto_version": 1,
+  "vid": "0x1A86",
+  "pid": "0x0086",
+  "product_string": "JY-1 CDC Bridge",
+  "manufacturer_string": "WCH - Nanjing Ningshuang Rd.18",
+  "endpoints": {
+    "ep_in": "0x81",
+    "ep_out": "0x02",
+    "ep_int": "0x83",
+    "bulk_mps": 64,
+    "int_mps": 16
+  },
+  "frame": {
+    "sof": "0xA5",
+    "header": 4,
+    "crc": "CRC16-CCITT-FALSE poly=0x1021 init=0xFFFF",
+    "payload_max": 58,
+    "crc32_poly": "0xEDB88320"
+  },
+  "payload_sizes": {
+    "DEV_READY": 16,
+    "START_XFER": 58,
+    "XFER_DONE": 8,
+    "ACK": 4,
+    "HEARTBEAT": 4,
+    "KEY_EVT": 4
+  },
+  "timeouts_ms": {
+    "attach_poll": 1000,
+    "bulk": 1000,
+    "heartbeat": 500,
+    "pc_timeout": 3000,
+    "done_hold": 1500
+  },
+  "state_machine": [
+    "Detecting",
+    "Ready",
+    "Idle",
+    "Busy",
+    "Done",
+    "Error"
+  ],
+  "notes": "板子虚拟阶段: 不跑 U 盘批量传输, 用 di_fshs.py --sim 走模拟板"
+}
