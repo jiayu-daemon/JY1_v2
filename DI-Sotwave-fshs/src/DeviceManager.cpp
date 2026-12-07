@@ -6,7 +6,7 @@
 #include "Trace.h"
 #include <chrono>
 
-// <<PSEUDO>> #include "libusb-1.0.h"
+// <<PSEUDO>> #include <libusb.h>
 using clock_ = std::chrono::steady_clock;
 inline long long nowMs() { return std::chrono::duration_cast<std::chrono::milliseconds>(clock_::now().time_since_epoch()).count(); }
 

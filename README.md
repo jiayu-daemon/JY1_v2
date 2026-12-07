@@ -40,7 +40,7 @@ JY1_交付包_v2.0.0.zip
     ├── jy1_proto.py  di_fshs.py        ← Python 版协议 + 虚拟板对拍工具
     ├── tools/create_project.py         ← ★用 Python 生成 VS2022 C++ 工程
     ├── src/                            ← C++ 伪代码（Protocol/StateMachine/DeviceManager/main/Trace）
-    ├── libusb/include | lib/x64 | bin/x64/放置说明.txt   ← libusb 动态 dll 方案放置位置
+    ├── libusb/source/                  ← 官方 libusb v1.0.30 源码（LGPL-2.1-or-later）
     └── README_构建.md                   ← 上位机构建说明
 ```
 
@@ -123,13 +123,15 @@ FatFs R0.16、只读 NTFS 与 lwext4 源码已加入 `JY1_MounRiver/User/`，但
 
 ## 4. 上位机（DI-Sotwave-fshs）使用提示
 
-### 4.1 libusb（动态 dll 方案，按你说的来）
-1. 到 `https://github.com/libusb/libusb/releases` 下 `libusb-1.0.xx.7z`，解压后：
-   - `include/libusb.h` → `DI-Sotwave-fshs/libusb/include/`
-   - `MS64/dll/libusb-1.0.lib` → `libusb/lib/x64/`
-   - `MS64/dll/libusb-1.0.dll` → `libusb/bin/x64/`（**再拷一份到 exe 旁边，缺它启动就报"找不到 libusb-1.0.dll"**）
-2. C++ 里就一句 `#include "libusb.h"`，链接器只挂 `libusb-1.0.lib`（导入库），运行走 dll。
-3. 也可用 vcpkg：`vcpkg install libusb:x64-windows`，工程属性指向 `installed\x64-windows`。
+### 4.1 libusb
+已将官方 `v1.0.30` 源码放入 `DI-Sotwave-fshs/libusb/source/`，许可证为
+LGPL-2.1-or-later（见其 `COPYING`）。使用 VS2022 打开
+`source/msvc/libusb.sln` 并构建 `libusb_dll`（或 `libusb_static`）；
+上游的 Windows 构建说明见 `source/INSTALL_WIN.txt`。应用包含
+头文件时使用 `#include <libusb.h>`，包含目录为 `source/libusb`。
+动态链接时还需链接生成的导入库，并将 DLL
+放在应用程序旁边。也可以通过 `vcpkg install libusb:x64-windows` 安装。
+注意：目前 `src/DeviceManager.cpp` 仍是伪代码，尚未链接或调用 libusb。
 
 ### 4.2 生成 / 打开工程
 ```powershell

@@ -1,6 +1,6 @@
 /*
  * DeviceManager.h —— libusb 设备层 (C++ 伪代码, VS2022 里把 // <<PSEUDO>> 换真调用)
- * 库文件: libusb/include/libusb-1.0.h + libusb/lib/x64/libusb-1.0.lib (导入库) + libusb/bin/x64/libusb-1.0.dll
+ * 上游源码: libusb/source (v1.0.30); 公共头文件为 <libusb.h>
  *         => "动态库"用法: 链接 .lib 导入库, 运行时 dll 放 exe 旁边. (vcpkg: libusb:x64-windows 同理)
  * 真调用对照表:
  *   libusb_init(&ctx)                                  初始化

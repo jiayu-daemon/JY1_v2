@@ -332,7 +332,7 @@ inline void HexDump(const char* tag, const unsigned char* p, int n) {   // 打�
 
 FILES["src/DeviceManager.h"] = r'''/*
  * DeviceManager.h —— libusb 设备层 (C++ 伪代码, VS2022 里把 // <<PSEUDO>> 换真调用)
- * 库文件: libusb/include/libusb-1.0.h + libusb/lib/x64/libusb-1.0.lib (导入库) + libusb/bin/x64/libusb-1.0.dll
+ * 上游源码: libusb/source (v1.0.30); 公共头文件为 <libusb.h>
  *         => "动态库"用法: 链接 .lib 导入库, 运行时 dll 放 exe 旁边. (vcpkg: libusb:x64-windows 同理)
  * 真调用对照表:
  *   libusb_init(&ctx)                                  初始化
@@ -393,7 +393,7 @@ FILES["src/DeviceManager.cpp"] = r'''/*
 #include "Trace.h"
 #include <chrono>
 
-// <<PSEUDO>> #include "libusb-1.0.h"
+// <<PSEUDO>> #include <libusb.h>
 using clock_ = std::chrono::steady_clock;
 inline long long nowMs() { return std::chrono::duration_cast<std::chrono::milliseconds>(clock_::now().time_since_epoch()).count(); }
 
@@ -541,20 +541,20 @@ int main() {
 '''
 
 FILES["libusb/放置说明.txt"] = (
-    "把 libusb 官方 Windows 二进制包(libusb-1.0.2x.7z, 来自 GitHub libusb/libusb releases 或 vcpkg)解压到这里:\n"
-    "  libusb/include/libusb-1.0.h      → include/\n"
-    "  libusb/lib/x64/libusb-1.0.lib    → lib/x64/      (★ 这是导入库, 不是静态库; 动态 dll 用法就链它)\n"
-    "  libusb/lib/x64/libusb-1.0.a      (MinGW 用, MSVC 忽略)\n"
-    "  libusb/bin/x64/libusb-1.0.dll    → bin/x64/      (编译后拷到 $(OutDir), 跟 exe 放一起)\n"
-    "VS2022 属性页:\n"
-    "  C/C++ → 附加包含目录 : $(ProjectDir)..\\libusb\\include\n"
-    "  链接器 → 附加库目录   : $(ProjectDir)..\\libusb\\lib\\x64\n"
-    "  链接器 → 附加依赖项   : libusb-1.0.lib\n"
-    "  (想纯静态: vcpkg install libusb:x64-windows-static, 依赖项改 libusb-1.0.lib + StaticRuntime, 并加\n"
-    "   预处理器宏 LIBUSB_STATIC; 但 WinUSB 仍要系统 usbser 剥离, 动态 dll 方式最省事)\n"
-    "vcpkg 一行流:\n"
-    "  vcpkg install libusb:x64-windows\n"
-    "  然后 右键工程 → vcpkg 集成, 或按上面路径指到 vcpkg\\installed\\x64-windows\n"
+    "libusb v1.0.30 upstream source is included in source\\\n"
+    "from https://codeload.github.com/libusb/libusb/zip/refs/tags/v1.0.30\n"
+    "(SHA256 543A61DBC8878435C096AEC6543D51FF73F6A80743621C66ECAB2BA1EB66A974).\n"
+    "License: LGPL-2.1-or-later; see source\\COPYING.\n"
+    "\n"
+    "Build from source with Visual Studio 2022:\n"
+    "  1. Open source\\msvc\\libusb.sln.\n"
+    "  2. Select Release | x64 and build libusb_dll (or libusb_static).\n"
+    "  3. Upstream output folders are documented in source\\INSTALL_WIN.txt.\n"
+    "  4. For the app, use include path source\\libusb and #include <libusb.h>.\n"
+    "     With the DLL build, link libusb-1.0.lib and copy libusb-1.0.dll beside the exe.\n"
+    "\n"
+    "Alternative: vcpkg install libusb:x64-windows.\n"
+    "The app's DeviceManager.cpp is still pseudocode and is not linked to libusb yet.\n"
 )
 
 FILES["README_构建.md"] = r'''# DI-Sotwave-fshs —— Windows 上位机 (VS2022 社区版 + libusb + C++)
@@ -589,10 +589,12 @@ python di_fshs.py --sim --auto
 ## 3. VS2022 建工程（C++ / libusb 动态 dll）
 1. 新建「Windows 桌面应用程序」或「空项目」，C++17，x64。
 2. 把 `src/` 加进工程；`Protocol.h / StateMachine.h / Trace.h / DeviceManager.h/.cpp / main.cpp`。
-3. 装 libusb（二选一）：
-   - **官方二进制**：GitHub `libusb/libusb` Releases 下 `libusb-1.0.2x.7z`，按 `libusb\放置说明.txt` 摆好；
-   - **vcpkg**：`vcpkg install libusb:x64-windows`，属性页指到 `vcpkg\installed\x64-windows`。
-4. 链接 `libusb-1.0.lib`（**导入库**），`libusb-1.0.dll` 拷到 `$(OutDir)`。
+3. 仓库已包含 libusb v1.0.30 源码，许可证为 LGPL-2.1-or-later。按
+   `libusb\放置说明.txt` 中的说明打开
+   `libusb\source\msvc\libusb.sln` 并构建 `libusb_dll`。
+   也可选择 vcpkg：`vcpkg install libusb:x64-windows`。
+4. 动态链接时，链接生成的 `libusb-1.0.lib`（导入库），并将
+   `libusb-1.0.dll` 拷到 `$(OutDir)`。
 5. 把 `DeviceManager.cpp` 里所有 `// <<PSEUDO>>` 换成注释右侧的真 libusb 调用（对照表在 `DeviceManager.h` 头注释）。
 6. `main.cpp` 里 `wWinMain` 那几行取消注释，删掉控制台占位 `main`。
 
@@ -628,7 +630,7 @@ def main():
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(txt)
         print("written:", rel)
-    for d in ("libusb/include", "libusb/lib/x64", "libusb/bin/x64", "build"):
+    for d in ("build",):
         os.makedirs(os.path.join(ROOT, d), exist_ok=True)
     print("\nOK ->", ROOT)
 

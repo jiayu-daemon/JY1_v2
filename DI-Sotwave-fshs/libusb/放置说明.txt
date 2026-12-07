@@ -1,14 +1,14 @@
-把 libusb 官方 Windows 二进制包(libusb-1.0.2x.7z, 来自 GitHub libusb/libusb releases 或 vcpkg)解压到这里:
-  libusb/include/libusb-1.0.h      → include/
-  libusb/lib/x64/libusb-1.0.lib    → lib/x64/      (★ 这是导入库, 不是静态库; 动态 dll 用法就链它)
-  libusb/lib/x64/libusb-1.0.a      (MinGW 用, MSVC 忽略)
-  libusb/bin/x64/libusb-1.0.dll    → bin/x64/      (编译后拷到 $(OutDir), 跟 exe 放一起)
-VS2022 属性页:
-  C/C++ → 附加包含目录 : $(ProjectDir)..\libusb\include
-  链接器 → 附加库目录   : $(ProjectDir)..\libusb\lib\x64
-  链接器 → 附加依赖项   : libusb-1.0.lib
-  (想纯静态: vcpkg install libusb:x64-windows-static, 依赖项改 libusb-1.0.lib + StaticRuntime, 并加
-   预处理器宏 LIBUSB_STATIC; 但 WinUSB 仍要系统 usbser 剥离, 动态 dll 方式最省事)
-vcpkg 一行流:
-  vcpkg install libusb:x64-windows
-  然后 右键工程 → vcpkg 集成, 或按上面路径指到 vcpkg\installed\x64-windows
+libusb v1.0.30 upstream source is included in source\
+from https://codeload.github.com/libusb/libusb/zip/refs/tags/v1.0.30
+(SHA256 543A61DBC8878435C096AEC6543D51FF73F6A80743621C66ECAB2BA1EB66A974).
+License: LGPL-2.1-or-later; see source\COPYING.
+
+Build from source with Visual Studio 2022:
+  1. Open source\msvc\libusb.sln.
+  2. Select Release | x64 and build libusb_dll (or libusb_static).
+  3. Upstream output folders are documented in source\INSTALL_WIN.txt.
+  4. For the app, use include path source\libusb and #include <libusb.h>.
+     With the DLL build, link libusb-1.0.lib and copy libusb-1.0.dll beside the exe.
+
+Alternative: vcpkg install libusb:x64-windows.
+The app's DeviceManager.cpp is still pseudocode and is not linked to libusb yet.

@@ -30,10 +30,12 @@ python di_fshs.py --sim --auto
 ## 3. VS2022 建工程（C++ / libusb 动态 dll）
 1. 新建「Windows 桌面应用程序」或「空项目」，C++17，x64。
 2. 把 `src/` 加进工程；`Protocol.h / StateMachine.h / Trace.h / DeviceManager.h/.cpp / main.cpp`。
-3. 装 libusb（二选一）：
-   - **官方二进制**：GitHub `libusb/libusb` Releases 下 `libusb-1.0.2x.7z`，按 `libusb\放置说明.txt` 摆好；
-   - **vcpkg**：`vcpkg install libusb:x64-windows`，属性页指到 `vcpkg\installed\x64-windows`。
-4. 链接 `libusb-1.0.lib`（**导入库**），`libusb-1.0.dll` 拷到 `$(OutDir)`。
+3. 仓库已包含 libusb v1.0.30 源码，许可证为 LGPL-2.1-or-later。按
+   `libusb\放置说明.txt` 中的说明打开
+   `libusb\source\msvc\libusb.sln` 并构建 `libusb_dll`。
+   也可选择 vcpkg：`vcpkg install libusb:x64-windows`。
+4. 动态链接时，链接生成的 `libusb-1.0.lib`（导入库），并将
+   `libusb-1.0.dll` 拷到 `$(OutDir)`。
 5. 把 `DeviceManager.cpp` 里所有 `// <<PSEUDO>>` 换成注释右侧的真 libusb 调用（对照表在 `DeviceManager.h` 头注释）。
 6. `main.cpp` 里 `wWinMain` 那几行取消注释，删掉控制台占位 `main`。
 
