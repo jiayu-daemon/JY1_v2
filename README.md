@@ -32,7 +32,7 @@ JY1_交付包_v2.0.0.zip
 │   ├── Link/jy1_size_check.c           ← 编译期结构体大小断言
 │   └── User/  main.c  usbd_cdc.c/.h  board.c/.h  ch563_pins.h
 │       ├── jy1_dbg.c/.h(printf 重定向+寄存器dump)  jy1_bsp_version.h  jy1_stubs.h
-│       ├── fatfs/ ff.c/.h ffconf.h diskio.h  ← FatFs R0.16；MSC diskio 适配待后端 API
+│       ├── fatfs/ ff.c/ffunicode.c/ff.h/ffconf.h/diskio.h ← FatFs R0.16 FAT/FAT32/exFAT；MSC diskio 待接
 │       ├── ntfs/   嵌入式只读 NTFS 源码与依赖；AGPLv3；平台 disk API 待接
 │       └── lwext4/ ext2/3/4 源码；GPLv2/BSD-3-Clause；MSC blockdev 适配待接
 └── DI-Sotwave-fshs/                    ← Windows 上位机
@@ -117,7 +117,7 @@ CH563 设备口 DMA **不是描述符链**，是「`0x1C0` 选 FIFO → `0x1C8` 
 | `jy1_hexdump(tag,p,len)` | 看 CBW/CSW/原始描述符字节 |
 
 ### 3.5 真板切换（板子到了）
-FatFs R0.16、只读 NTFS 与 lwext4 源码已加入 `JY1_MounRiver/User/`，但均未接入 USB Host MSC。FatFs 等待 `diskio` 适配，NTFS 还需平台 disk API，lwext4 需要 `ext4_blockdev` 适配。启用前需核对许可证与 SRAM：NTFS 为 AGPLv3（上游估算约 10 KB RAM）；lwext4 包含 GPLv2 源文件（上游称整体按 GPLv2）且估算最低约 13 KB RAM。
+FatFs R0.16 已在 `ffconf.h` 中启用 exFAT、LFN、UTF-8 路径和 64-bit LBA，并加入可选的 `ffunicode.c`；FatFs、只读 NTFS 与 lwext4 源码仍未接入 USB Host MSC。FatFs 等待 `diskio` 适配，NTFS 还需平台 disk API，lwext4 需要 `ext4_blockdev` 适配。启用前需核对许可证与 SRAM：NTFS 为 AGPLv3（上游估算约 10 KB RAM）；lwext4 包含 GPLv2 源文件（上游称整体按 GPLv2）且估算最低约 13 KB RAM。
 
 ---
 

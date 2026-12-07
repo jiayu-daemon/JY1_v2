@@ -17,7 +17,7 @@ JY1_MounRiver/
 │   ├── jy1_link.h            状态机 API + 按键/心跳参数
 │   └── jy1_link.c            按键消抖 + 状态机 + 组帧/拆帧 + 虚拟文件推进
 └── User/
-    ├── fatfs/                FatFs R0.16 (ff.c/ff.h/ffconf.h/diskio.h)
+    ├── fatfs/                FatFs R0.16 FAT/FAT32/exFAT (ff.c/ffunicode.c/ff.h/ffconf.h/diskio.h)
     ├── ntfs/                 嵌入式只读 NTFS 源码（AGPLv3，平台 disk API 待接）
     ├── lwext4/               ext2/3/4 源码（GPLv2/BSD-3-Clause，MSC blockdev 待接）
     ├── board.h / board.c     时钟96M · SysTick · UART0 PB9/PB8 printf · LED PC2/3/4 · ★KEY PC5 · 软件I²C PD0/PD1 · IWDG
@@ -95,20 +95,21 @@ FatFs R0.16 的核心源码已放入 `User/fatfs/`。真板接入时，需要先
 
 ### FatFs
 
-`User/fatfs/` contains the official FatFs R0.16 core and its project configuration,
-downloaded from `https://elm-chan.org/fsw/ff/arc/ff16.zip`; the original license is
-preserved in `LICENSE.txt`. LFN is disabled, so the optional `ffunicode.c` is not
-needed for the current 8.3 filename `SEND.TXT`.
-Include `User/fatfs/` in the header search path. Once the USB MSC `diskio`
-adapter is available, add both `User/fatfs/ff.c` and the adapter source to the
-MounRiver build. Until then, keep them out of the active target: FatFs calls
-`disk_*` functions that are not implemented yet. The configuration targets
-512-byte FAT/FAT32 media, 8.3 filenames, volume labels, and a single-threaded,
-small-memory firmware.
+`User/fatfs/` contains the official FatFs R0.16 core and its project configuration;
+the original license is preserved in `LICENSE.txt`. exFAT is enabled through
+FatFs (`FF_FS_EXFAT=1`) with `ffunicode.c` for long filenames. The configuration
+uses a static LFN workspace, UTF-8 path strings, 512-byte sectors, and 64-bit
+LBAs. See `User/fatfs/README.md` for the settings and source provenance.
 
-FatFs is not yet connected to USB storage: the USB Host MSC backend and its
-sector I/O API are still pending. Do not expect `f_mount()` to succeed until
-the MSC `diskio` adapter is connected to that backend.
+Include `User/fatfs/` in the header search path. Once the USB MSC `diskio`
+adapter is available, add `ff.c`, `ffunicode.c`, and the adapter source to the
+MounRiver build using C99 or later. Until then, keep them out of the active
+target: FatFs calls `disk_*` functions that are not implemented yet. The static
+LFN workspace is not thread-safe; keep filesystem calls single-threaded.
+
+FatFs, including exFAT, is not yet connected to USB storage: the USB Host MSC
+backend and its sector I/O API are still pending. Do not expect `f_mount()` to
+succeed until the MSC `diskio` adapter is connected to that backend.
 
 ### NTFS
 
