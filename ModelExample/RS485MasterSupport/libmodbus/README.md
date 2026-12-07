@@ -82,3 +82,10 @@ You can serve the local documentation with:
 pip install mkdocs-material
 mkdocs serve
 ```
+libmodbus（https://github.com/stephane/libmodbus）
+
+定位：Linux / macOS / Windows 下的通用库，主站和从站都支持，RTU + TCP 统一 API。
+src/ 是核心：modbus.c/.h 提供 modbus_new_rtu()、modbus_read_registers() 等公共 API；modbus-rtu.c 处理 RTU 帧、CRC 和 RS485 的 RTS 方向控制；modbus-tcp.c 处理 MBAP 头；modbus-data.c 做字节序与数据转换；modbus-private.h 放内部结构体；src/win32/ 是 VS 工程。
+tests/ 很完整：单元、随机、带宽、代理测试，用 make check 跑。
+构建用 Autotools（configure.ac、m4/、Makefile.am），许可证 LGPL v2.1+。
+嵌入式衍生版：RT-Thread 移植 https://github.com/loogg/libmodbus，目录变为 inc/ src/ docs/ examples/，并增加了 modbus_rtu_set_rts() 设置 RS485 方向引脚。
