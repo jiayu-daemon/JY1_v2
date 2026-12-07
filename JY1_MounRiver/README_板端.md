@@ -116,6 +116,8 @@ The read-only C implementation and required upstream helpers are under
 It is AGPLv3, requires C99/64-bit arithmetic, and upstream estimates roughly
 10 KB RAM. The board's disk API/USB MSC hooks are not implemented, so this
 source is not yet linked into the active firmware or mounted from `main.c`.
+Add the three include paths and NTFS source files listed in `User/ntfs/README.md`
+only after those platform hooks are implemented.
 
 ## 上板必核（TODO）
 

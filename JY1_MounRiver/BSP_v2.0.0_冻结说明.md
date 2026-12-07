@@ -68,13 +68,13 @@ JY1_MounRiver/
 ├── Link/        jy1_proto.h(帧)  jy1_link.h/.c(按键+状态机+虚拟板)
 ├── User/        main.c  usbd_cdc.c  board.c/h  ch563_pins.h  jy1_bsp_version.h
 │                jy1_dbg.c/h(printf 重定向+寄存器 dump)  at24c02.c/h  jy1_stubs.h
-│   └── fatfs/    ff.c/ff.h/ffconf.h/diskio.h (FatFs R0.16；MSC diskio 适配待后端 API)
+│   ├── fatfs/    ff.c/ff.h/ffconf.h/diskio.h (FatFs R0.16；MSC diskio 适配待后端 API)
 │   └── ntfs/     libs/ntfs + core disk helpers + MBR (只读；AGPLv3；平台 disk API 待接)
 ├── jy1.ld       .usb_area(NOLOAD): ring 16K + 扇区缓存 + qTD/QH
 └── 板子按键与三条帧联调.md
 ```
 
-## 7. 上板 TODO（只剩“填寄存器”，架构不再动）
+## 7. 上板 TODO
 1. board.h 基址 RCC/GPIO/USB 对标保密 datasheet（0x40021000 / 0x40022800 / 0x00404000 为 CH563 模型）；
 2. jy1_uart_gpio_init 的 AF 编号、JY1_UART_CLK；
 3. usbd_cdc.c 里 TODO(VIRT) 的 DEV_CONTROL 0x140 / FIFO_MAP 0x1A8 / FIFO_CONFIG 0x1AC / DMA_SET1 0x1C4 / SET2 0x1C8 位域；

@@ -28,9 +28,11 @@ Compile the C sources under `libs/ntfs/lib/src/`, plus
 ## Platform work still required
 
 The upstream code only supplies the filesystem layer. The firmware must
-implement the disk API declared in `diskRecord/diskRecord.h` and the memory
-helpers declared in `utils/diskUtils.h`, then connect those calls to the USB
-MSC backend. None of those hooks are connected to `main.c` yet.
+implement the disk API declared in
+`libs/core/lib/src/disk/diskRecord/diskRecord.h` and connect it to the USB MSC
+backend. The memory helper hooks declared in
+`libs/core/lib/src/utils/diskUtils.h` also have no platform implementation
+here. None of these hooks are connected to `main.c` yet.
 
 Upstream documents read access only, a need to buffer at least two clusters
 (typically 8 KB), and roughly 10 KB total RAM use. It also relies on C99
