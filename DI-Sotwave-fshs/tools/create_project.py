@@ -552,6 +552,7 @@ FILES["libusb/放置说明.txt"] = (
     "  3. Upstream output folders are documented in source\\INSTALL_WIN.txt.\n"
     "  4. For the app, use include path source\\libusb and #include <libusb.h>.\n"
     "     With the DLL build, link libusb-1.0.lib and copy libusb-1.0.dll beside the exe.\n"
+    "     With the static build, define LIBUSB_STATIC and link the static libusb-1.0.lib.\n"
     "\n"
     "Alternative: vcpkg install libusb:x64-windows.\n"
     "The app's DeviceManager.cpp is still pseudocode and is not linked to libusb yet.\n"
