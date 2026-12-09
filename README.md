@@ -197,7 +197,7 @@ python di_fshs.py --sim --auto     # 自动跑完 Ready→Idle→Busy→成功�
 ```c
 /*
  * JY-1 "姜研1号"  USB Host(MSC) → Device(CDC) Bridge   BSP v2.0.0
- * Copyright (c) 2026  [你的单位/姓名]. All rights reserved.
+ * Copyright (c) 2026  JY-1 project contributors.
  * 硬件平台 : CHxxx (型号保密)   板卡署名 : 沁恒微电子 · 南京市宁双路 18 号
  * 开发工具 : MounRiver Studio — © 南京沁恒微电子股份有限公司
  * 声明 : 本固件为依据公开手册自主实现，未复制 WCH SDK 源码；
@@ -206,7 +206,7 @@ python di_fshs.py --sim --auto     # 自动跑完 Ready→Idle→Busy→成功�
  * FatFs : Copyright (c) ChaN, FatFs License（BSD 风格，可商用，保留 ff.h 声明）
  * NTFS  : EmbeddedFileSystems, AGPLv3 (User/ntfs/LICENSE.md)
  * lwext4: gkostka/lwext4, GPLv2 (部分文件 BSD-3-Clause; User/lwext4/LICENSE)
- * SPDX-License-Identifier: Proprietary
+ * SPDX-License-Identifier: MIT
  */
 ```
 丝印建议：`JY-1 USB BRIDGE · CHxxx` / `Design by [单位]  Hardware ref. WCH · NANJING NINGSHUANG RD.18`。**没拿到授权别擅自描 WCH logo，只印文字。**
@@ -225,3 +225,34 @@ python di_fshs.py --sim --auto     # 自动跑完 Ready→Idle→Busy→成功�
 - [ ] 片上 28KB DataFlash 补 `jy1_dflash_read/write`，存 bootcount 回滚计数
 - [ ] UART1（PB10/PB11）接 4G，CAN 数据双上报
 - [ ] 上位机 `src/` 伪代码 → 真 libusb 实现，加离线回放（录帧文件回归测试）
+
+---
+
+## 10. License
+
+The original JY-1 project content is licensed under the MIT License. This does
+not change the licenses of bundled third-party components, which remain under
+their respective licenses as noted above and in their accompanying license
+files.
+
+MIT License
+
+Copyright (c) 2026 JY-1 project contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
